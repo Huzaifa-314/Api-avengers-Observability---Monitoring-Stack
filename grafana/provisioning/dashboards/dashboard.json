@@ -1,0 +1,166 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Observability Demo Dashboard",
+    "tags": ["observability", "demo"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 0,
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Application Health Status",
+        "type": "stat",
+        "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "demo_app_health_status",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "mappings": [
+              {"type": "value", "options": {"0": {"text": "Unhealthy", "color": "red"}, "1": {"text": "Healthy", "color": "green"}}}
+            ],
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                {"value": null, "color": "red"},
+                {"value": 1, "color": "green"}
+              ]
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "title": "HTTP Requests Total",
+        "type": "graph",
+        "gridPos": {"h": 4, "w": 9, "x": 6, "y": 0},
+        "targets": [
+          {
+            "expr": "rate(demo_app_http_requests_total[5m])",
+            "refId": "A",
+            "legendFormat": "{{method}} {{endpoint}}"
+          }
+        ],
+        "yaxes": [
+          {"format": "reqps", "label": "Requests/sec"},
+          {"format": "short"}
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Response Time",
+        "type": "graph",
+        "gridPos": {"h": 4, "w": 9, "x": 15, "y": 0},
+        "targets": [
+          {
+            "expr": "demo_app_http_request_duration_seconds",
+            "refId": "A",
+            "legendFormat": "{{method}} {{endpoint}}"
+          }
+        ],
+        "yaxes": [
+          {"format": "s", "label": "Seconds"},
+          {"format": "short"}
+        ]
+      },
+      {
+        "id": 4,
+        "title": "CPU Usage (%)",
+        "type": "graph",
+        "gridPos": {"h": 4, "w": 12, "x": 0, "y": 4},
+        "targets": [
+          {
+            "expr": "demo_app_cpu_usage_percent",
+            "refId": "A",
+            "legendFormat": "App CPU"
+          },
+          {
+            "expr": "100 - (avg by(instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+            "refId": "B",
+            "legendFormat": "System CPU"
+          }
+        ],
+        "yaxes": [
+          {"format": "percent", "label": "CPU %", "max": 100},
+          {"format": "short"}
+        ],
+        "thresholds": [
+          {"value": 70, "colorMode": "critical", "fill": true, "line": true}
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Memory Usage",
+        "type": "graph",
+        "gridPos": {"h": 4, "w": 12, "x": 12, "y": 4},
+        "targets": [
+          {
+            "expr": "demo_app_memory_usage_bytes / 1024 / 1024",
+            "refId": "A",
+            "legendFormat": "App Memory (MB)"
+          },
+          {
+            "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+            "refId": "B",
+            "legendFormat": "System Memory %"
+          }
+        ],
+        "yaxes": [
+          {"format": "mbytes", "label": "Memory"},
+          {"format": "percent"}
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Active Alerts",
+        "type": "table",
+        "gridPos": {"h": 4, "w": 24, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "ALERTS{alertstate=\"firing\"}",
+            "refId": "A"
+          }
+        ],
+        "transformations": [
+          {
+            "id": "organize",
+            "options": {
+              "excludeByName": {
+                "__name__": false,
+                "alertname": false,
+                "severity": false,
+                "instance": false,
+                "job": false
+              },
+              "indexByName": {},
+              "renameByName": {
+                "__name__": "Metric",
+                "alertname": "Alert Name",
+                "severity": "Severity",
+                "instance": "Instance",
+                "job": "Job"
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "time": {
+      "from": "now-15m",
+      "to": "now"
+    },
+    "timepicker": {},
+    "templating": {
+      "list": []
+    },
+    "annotations": {
+      "list": []
+    }
+  }
+}
+

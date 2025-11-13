@@ -1,0 +1,57 @@
+groups:
+  - name: app_alerts
+    interval: 10s
+    rules:
+      # Alert when app is down or unhealthy
+      - alert: AppDown
+        expr: up{job="demo-app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Demo application is down"
+          description: "The demo application has been down for more than 30 seconds."
+
+      - alert: AppUnhealthy
+        expr: demo_app_health_status == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Demo application is unhealthy"
+          description: "The demo application health check is failing for more than 30 seconds."
+
+  - name: system_alerts
+    interval: 15s
+    rules:
+      # Alert when CPU usage exceeds 70%
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 70
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is above 70% for more than 2 minutes. Current value: {{ $value }}%"
+
+      # Alert when memory usage is high
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is above 80% for more than 2 minutes. Current value: {{ $value }}%"
+
+      # Alert when response time is high
+      - alert: HighResponseTime
+        expr: demo_app_http_request_duration_seconds > 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time detected"
+          description: "Response time is above 1 second for more than 1 minute. Current value: {{ $value }}s"
+
+
